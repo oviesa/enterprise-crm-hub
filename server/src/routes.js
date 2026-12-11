@@ -78,7 +78,7 @@ router.post('/deals', authorize('admin', 'manager', 'rep'), wrap(async (req, res
 router.patch('/deals/:id/stage', authorize('admin', 'manager', 'rep'), wrap(async (req, res) => {
   const { stage } = req.body;
   const { rows } = await db.query(
-    `UPDATE deals SET stage=$1, closed_at = CASE WHEN $1 IN ('won','lost') THEN now() ELSE NULL END
+    `UPDATE deals SET stage=$1::deal_stage, closed_at = CASE WHEN $1::deal_stage IN ('won','lost') THEN now() ELSE NULL END
      WHERE id=$2 AND ($3::int IS NULL OR owner_id=$3) RETURNING *`,
     [stage, req.params.id, scoped(req.user)]);
   rows[0] ? res.json(rows[0]) : res.status(404).json({ error: 'Not found' });
